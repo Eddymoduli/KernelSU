@@ -48,6 +48,14 @@ jobs:
       run: |
         git config --global --add safe.directory /__w/KernelSU/KernelSU
 
+        if [ "${{ inputs.kmi }}" = "android15-6.6" ]; then
+          echo "Applying Galaxy A06 (MT6768) kernel config overrides: SCS=n, CFI=n"
+          sed -i 's@^#define CONFIG_SHADOW_CALL_STACK 1@/* disabled: a06 SCS=n */@' $KDIR/include/generated/autoconf.h
+          sed -i 's@^#define CONFIG_CFI_CLANG 1@/* disabled: a06 CFI=n */@' $KDIR/include/generated/autoconf.h
+          sed -i 's@^CONFIG_SHADOW_CALL_STACK=y$@# disabled for a06@' $KDIR/include/config/auto.conf
+          sed -i 's@^CONFIG_CFI_CLANG=y$@# disabled for a06@' $KDIR/include/config/auto.conf
+        fi
+
         cd kernel
 
         echo "=== Building kernelsu.ko for KMI: ${{ inputs.kmi }} ==="
